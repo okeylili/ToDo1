@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ My Cute Todo List</title>
+    <style>
+        /* --- PROFESSIONAL AUTHENTICATION CSS --- */
+        #authOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 10000;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 28px;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .auth-card h2 { color: #111827; font-size: 28px; margin-bottom: 8px; font-weight: 800; }
+        .auth-card p { color: #6b7280; font-size: 14px; margin-bottom: 24px; }
+
+        .auth-input-group { text-align: left; margin-bottom: 18px; }
+        .auth-input-group label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+        .auth-input-group input {
+            width: 100%; padding: 12px 16px; border: 1px solid #d1d5db;
+            border-radius: 12px; font-size: 15px; transition: 0.3s;
+        }
+        .auth-input-group input:focus { border-color: #6366f1; outline: none; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+
+        .auth-btn {
+            width: 100%; padding: 14px; background: #4f46e5; color: white;
+            border: none; border-radius: 12px; font-weight: 700; cursor: pointer;
+            transition: 0.3s; margin-top: 10px; font-size: 16px;
+        }
+        .auth-btn:hover { background: #4338ca; transform: translateY(-1px); }
+
+        .auth-switch { margin-top: 20px; font-size: 14px; color: #6b7280; }
+        .auth-switch span { color: #4f46e5; cursor: pointer; font-weight: 700; }
+
+        /* Hide main app until login */
+        #mainAppContent { display: none; }
+
+        /* --- YOUR ORIGINAL CSS (UNTOUCHED) --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        body.light {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body.pink {
+            --primary: #ec4899;
+            --secondary: #f472b6;
+            --bg-main: #fdf2f8;
+            --bg-card: #fce7f3;
+            --text: #831843;
+            --text-muted: #9d174d;
+            --border: #fbcfe8;
+        }
+
+        body.purple {
+            --primary: #a855f7;
+            --secondary: #c084fc;
+            --bg-main: #faf5ff;
+            --bg-card: #f3e8ff;
+            --text: #581c87;
+            --text-muted: #6b21a8;
+            --border: #e9d5ff;
+        }
+
+        body.blue {
+            --primary: #3b82f6;
+            --secondary: #60a5fa;
+            --bg-main: #eff6ff;
+            --bg-card: #dbeafe;
+            --text: #1e3a8a;
+            --text-muted: #1e40af;
+            --border: #bfdbfe;
+        }
+
+        body.teal {
+            --primary: #14b8a6;
+            --secondary: #2dd4bf;
+            --bg-main: #f0fdfa;
+            --bg-card: #ccfbf1;
+            --text: #134e4a;
+            --text-muted: #115e59;
+            --border: #99f6e4;
+        }
+
+        body.green {
+            --primary: #10b981;
+            --secondary: #34d399;
+            --bg-main: #f0fdf4;
+            --bg-card: #dcfce7;
+            --text: #14532d;
+            --text-muted: #166534;
+            --border: #bbf7d0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-main);
+            color: var(--text);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .theme-btn.active {
+            box-shadow: 0 0 0 3px var(--primary);
+        }
+
+        .theme-dark { background: linear-gradient(135deg, #1e293b, #0f172a); }
+        .theme-light { background: linear-gradient(135deg, #ffffff, #f8fafc); }
+        .theme-pink { background: linear-gradient(135deg, #ec4899, #f472b6); }
+        .theme-purple { background: linear-gradient(135deg, #a855f7, #c084fc); }
+        .theme-blue { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+        .theme-teal { background: linear-gradient(135deg, #14b8a6, #2dd4bf); }
+        .theme-green { background: linear-gradient(135deg, #10b981, #34d399); }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input, select, textarea {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-main);
+            color: var(--text);
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .todo-item {
+            background: var(--bg-main);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .todo-item:hover {
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+        }
+
+        .todo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+        .todo-title {
+            font-weight: 600;
+            font-size: 16px;
+            flex: 1;
+        }
+
+        .todo-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .todo-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .priority-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .priority-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .calendar-header {
+            text-align: center;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 8px;
+            color: var(--text-muted);
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-main);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .calendar-day:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-weight: bold;
+        }
+
+        .calendar-day.has-tasks::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+        }
+
+        .calendar-day.selected {
+            border-color: var(--secondary);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-main);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid var(--border);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.5s ease;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            background: var(--bg-main);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-color: transparent;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calendar-nav button {
+            background: var(--bg-main);
+            color: var(--text);
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .month-year {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .lock-icon {
+            display: inline-block;
+            margin-left: 8px;
+            color: var(--success);
+            font-size: 14px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body class="dark">
+
+    <div id="authOverlay">
+        <div class="auth-card" id="loginBox">
+            <h2>Welcome Back</h2>
+            <p>Please enter your details to sign in.</p>
+            <div class="auth-input-group">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" placeholder="name@company.com">
+            </div>
+            <div class="auth-input-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="••••••••">
+            </div>
+            <button class="auth-btn" onclick="handleAuth('login')">Sign In</button>
+            <p class="auth-switch">Don't have an account? <span onclick="toggleAuth(false)">Sign Up</span></p>
+        </div>
+
+        <div class="auth-card" id="signupBox" style="display: none;">
+            <h2>Join TaskFlow</h2>
+            <p>Create your account and stay productive.</p>
+            <div class="auth-input-group">
+                <label>Full Name</label>
+                <input type="text" id="signupName" placeholder="John Doe">
+            </div>
+            <div class="auth-input-group">
+                <label>Email Address</label>
+                <input type="email" id="signupEmail" placeholder="name@company.com">
+            </div>
+            <div class="auth-input-group">
+                <label>Password</label>
+                <input type="password" id="signupPass" placeholder="••••••••">
+            </div>
+            <button class="auth-btn" onclick="handleAuth('signup')">Create Account</button>
+            <p class="auth-switch">Already have an account? <span onclick="toggleAuth(true)">Sign In</span></p>
+        </div>
+    </div>
+
+    <div id="mainAppContent">
+        <div class="container">
+            <header>
+                <div class="header-title">
+                    ✨ To-do List <span class="lock-icon">🔒</span>
+                    <span id="welcomeUser" style="font-size: 14px; color: var(--text-muted); margin-left: 20px;"></span>
+                </div>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <div class="theme-selector">
+                        <div class="theme-btn theme-dark active" onclick="changeTheme('dark')" title="Dark Theme"></div>
+                        <div class="theme-btn theme-light" onclick="changeTheme('light')" title="Light Theme"></div>
+                        <div class="theme-btn theme-pink" onclick="changeTheme('pink')" title="Pink Theme"></div>
+                        <div class="theme-btn theme-purple" onclick="changeTheme('purple')" title="Purple Theme"></div>
+                        <div class="theme-btn theme-blue" onclick="changeTheme('blue')" title="Blue Theme"></div>
+                        <div class="theme-btn theme-teal" onclick="changeTheme('teal')" title="Teal Theme"></div>
+                        <div class="theme-btn theme-green" onclick="changeTheme('green')" title="Green Theme"></div>
+                    </div>
+                    <button class="btn-small btn-danger" onclick="logout()" style="padding: 10px 15px;">Logout</button>
+                </div>
+            </header>
+
+            <div class="main-grid">
+                <div>
+                    <div class="card">
+                        <div class="card-title">➕ Add New Task</div>
+                        <div class="input-group">
+                            <input type="text" id="taskTitle" placeholder="Task title..." />
+                        </div>
+                        <div class="input-group">
+                            <textarea id="taskDesc" placeholder="Description (optional)..."></textarea>
+                        </div>
+                        <div class="input-group">
+                            <input type="date" id="taskDate" />
+                            <select id="taskPriority">
+                                <option value="low">Low Priority</option>
+                                <option value="medium">Medium Priority</option>
+                                <option value="high">High Priority</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" onclick="addTask()">Add Task</button>
+                    </div>
+
+                    <div class="card" style="margin-top: 20px;">
+                        <div class="card-title">📋 Tasks</div>
+                        
+                        <div class="search-box">
+                            <input type="text" id="searchBox" placeholder="🔍 Search tasks..." oninput="filterTasks()" />
+                        </div>
+
+                        <div class="filter-tabs">
+                            <div class="filter-tab active" onclick="setFilter('all')">All</div>
+                            <div class="filter-tab" onclick="setFilter('active')">Active</div>
+                            <div class="filter-tab" onclick="setFilter('completed')">Completed</div>
+                            <div class="filter-tab" onclick="setFilter('today')">Today</div>
+                            <div class="filter-tab" onclick="setFilter('upcoming')">Upcoming</div>
+                        </div>
+
+                        <div id="todoList"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card">
+                        <div class="card-title">📊 Progress</div>
+                        <div class="stats">
+                            <div class="stat-card">
+                                <div class="stat-number" id="totalTasks">0</div>
+                                <div class="stat-label">Total Tasks</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="completedTasks">0</div>
+                                <div class="stat-label">Completed</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                        <div style="text-align: center; color: var(--text-muted); font-size: 14px;" id="progressText">0% Complete</div>
+                    </div>
+
+                    <div class="card" style="margin-top: 20px;">
+                        <div class="card-title">📅 Calendar</div>
+                        <div class="calendar-nav">
+                            <button class="btn-small" onclick="changeMonth(-1)">← Prev</button>
+                            <div class="month-year" id="monthYear"></div>
+                            <button class="btn-small" onclick="changeMonth(1)">Next →</button>
+                        </div>
+                        <div class="calendar" id="calendar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- AUTHENTICATION & SECURE DB LOGIC --- */
+        let currentUserEmail = null;
+        let tasks = [];
+        let currentFilter = 'all';
+        let currentDate = new Date();
+        let selectedDate = null;
+        let currentTheme = 'dark';
+
+        // Secure User Database management
+        async function hashString(str) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(str);
+            const hash = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function toggleAuth(showLogin) {
+            document.getElementById('loginBox').style.display = showLogin ? 'block' : 'none';
+            document.getElementById('signupBox').style.display = showLogin ? 'none' : 'block';
+        }
+
+        async function handleAuth(type) {
+            const users = JSON.parse(localStorage.getItem('todo_users') || '{}');
+            
+            if (type === 'signup') {
+                const name = document.getElementById('signupName').value;
+                const email = document.getElementById('signupEmail').value.toLowerCase();
+                const pass = document.getElementById('signupPass').value;
+
+                if(!name || !email || !pass) return alert("All fields required");
+                if(users[email]) return alert("Account already exists");
+
+                users[email] = { name, password: await hashString(pass), tasks: [] };
+                localStorage.setItem('todo_users', JSON.stringify(users));
+                alert("Account created! Please login.");
+                toggleAuth(true);
+            } else {
+                const email = document.getElementById('loginEmail').value.toLowerCase();
+                const pass = document.getElementById('loginPass').value;
+                const hashedPass = await hashString(pass);
+
+                if (users[email] && users[email].password === hashedPass) {
+                    currentUserEmail = email;
+                    tasks = users[email].tasks || [];
+                    document.getElementById('authOverlay').style.display = 'none';
+                    document.getElementById('mainAppContent').style.display = 'block';
+                    document.getElementById('welcomeUser').innerText = `Hello, ${users[email].name}`;
+                    renderTasks();
+                    updateStats();
+                    renderCalendar();
+                } else {
+                    alert("Invalid email or password");
+                }
+            }
+        }
+
+        function logout() { location.reload(); }
+
+        /* --- YOUR ORIGINAL FUNCTIONS (UNTOUCHED LOGIC) --- */
+        function encrypt(text) { return btoa(encodeURIComponent(text)); }
+        function decrypt(encoded) { try { return decodeURIComponent(atob(encoded)); } catch (e) { return ''; } }
+
+        function loadData() {
+            // In the multi-user version, data is loaded via login
+            const theme = localStorage.getItem('todoTheme');
+            if (theme) changeTheme(theme);
+        }
+
+        function saveData() {
+            if (!currentUserEmail) return;
+            const users = JSON.parse(localStorage.getItem('todo_users'));
+            users[currentUserEmail].tasks = tasks;
+            localStorage.setItem('todo_users', JSON.stringify(users));
+        }
+
+        function changeTheme(theme) {
+            currentTheme = theme;
+            document.body.className = theme;
+            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+            const target = document.querySelector(`.theme-${theme}`);
+            if(target) target.classList.add('active');
+            localStorage.setItem('todoTheme', theme);
+        }
+
+        function addTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const desc = document.getElementById('taskDesc').value.trim();
+            const date = document.getElementById('taskDate').value;
+            const priority = document.getElementById('taskPriority').value;
+
+            if (!title) { alert('Please enter a task title!'); return; }
+
+            const task = {
+                id: Date.now(),
+                title,
+                desc,
+                date: date || new Date().toISOString().split('T')[0],
+                priority,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.unshift(task);
+            saveData();
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDesc').value = '';
+            document.getElementById('taskDate').valueAsDate = new Date();
+            renderTasks();
+            updateStats();
+            renderCalendar();
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                renderTasks();
+                updateStats();
+                renderCalendar();
+            }
+        }
+
+        function deleteTask(id) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveData();
+                renderTasks();
+                updateStats();
+                renderCalendar();
+            }
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            renderTasks();
+        }
+
+        function filterTasks() { renderTasks(); }
+
+        function getFilteredTasks() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const today = new Date().toISOString().split('T')[0];
+            
+            let filtered = tasks.filter(task => {
+                const matchesSearch = task.title.toLowerCase().includes(searchTerm) || 
+                                    task.desc.toLowerCase().includes(searchTerm);
+                if (!matchesSearch) return false;
+
+                switch(currentFilter) {
+                    case 'active': return !task.completed;
+                    case 'completed': return task.completed;
+                    case 'today': return task.date === today;
+                    case 'upcoming': return task.date > today && !task.completed;
+                    default: return true;
+                }
+            });
+            if (selectedDate) filtered = filtered.filter(task => task.date === selectedDate);
+            return filtered;
+        }
+
+        function renderTasks() {
+            const filtered = getFilteredTasks();
+            const listEl = document.getElementById('todoList');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📭</div><div>No tasks found</div></div>`;
+                return;
+            }
+            listEl.innerHTML = filtered.map(task => `
+                <div class="todo-item ${task.completed ? 'completed' : ''}">
+                    <div class="todo-header">
+                        <div class="todo-title">${task.title}</div>
+                        <div class="todo-actions">
+                            <button class="btn-small ${task.completed ? 'btn-primary' : 'btn-success'}" onclick="toggleTask(${task.id})">${task.completed ? '↩️' : '✓'}</button>
+                            <button class="btn-small btn-danger" onclick="deleteTask(${task.id})">🗑️</button>
+                        </div>
+                    </div>
+                    ${task.desc ? `<div class="todo-desc">${task.desc}</div>` : ''}
+                    <div class="todo-meta">
+                        <span>📅 ${formatDate(task.date)}</span>
+                        <span class="priority-badge priority-${task.priority}">${task.priority.toUpperCase()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = percentage + '% Complete';
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const taskDate = new Date(date);
+            taskDate.setHours(0, 0, 0, 0);
+            const diffDays = Math.ceil((taskDate - today) / (1000 * 60 * 60 * 24));
+            if (diffDays === 0) return 'Today';
+            if (diffDays === 1) return 'Tomorrow';
+            if (diffDays === -1) return 'Yesterday';
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            document.getElementById('monthYear').textContent = currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            let html = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => `<div class="calendar-header">${day}</div>`).join('');
+            for (let i = 0; i < firstDay; i++) html += '<div></div>';
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isToday = dateStr === today.toISOString().split('T')[0];
+                const hasTasks = tasks.some(t => t.date === dateStr);
+                const isSelected = dateStr === selectedDate;
+                html += `<div class="calendar-day ${isToday ? 'today' : ''} ${hasTasks ? 'has-tasks' : ''} ${isSelected ? 'selected' : ''}" onclick="selectDate('${dateStr}')">${day}</div>`;
+            }
+            document.getElementById('calendar').innerHTML = html;
+        }
+
+        function changeMonth(delta) { currentDate.setMonth(currentDate.getMonth() + delta); renderCalendar(); }
+        function selectDate(dateStr) { selectedDate = selectedDate === dateStr ? null : dateStr; renderCalendar(); renderTasks(); }
+
+        // Initialize Theme and Date
+        loadData();
+        document.getElementById('taskDate').valueAsDate = new Date();
+    </script>
+</body>
+</html>
